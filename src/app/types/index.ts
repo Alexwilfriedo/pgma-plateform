@@ -48,12 +48,35 @@ export interface Artisan {
   motifRejet?: string; motifCorrection?: string; prioritaire?: boolean;
 }
 
+export type TypeEntreprise = 'STANDARD' | 'EMPLOYEUR_RESIDENTIEL' | 'BTP_INTERIM';
+
+export interface PersonnelEntreprise {
+  id: string; nom: string; prenom: string; fonction: string;
+  typeContrat: 'CDI' | 'CDD' | 'JOURNALIER' | 'INTERIM';
+  salaireJournalier?: number; salaireMensuel?: number;
+  telephone: string; dateDebut: string;
+  statutPaie: 'A_JOUR' | 'EN_RETARD' | 'EN_ATTENTE';
+  artisanId?: string;
+}
+
+export interface FichePaiePersonnel {
+  id: string; personnelId: string; reference: string;
+  periode: string; joursTravailes?: number;
+  montantBrut: number; retenues: number; netPaye: number;
+  statut: 'PAYE' | 'EN_ATTENTE' | 'PARTIEL' | 'EN_ANOMALIE';
+  datePaiement?: string;
+}
+
 export interface Enterprise {
   id: string; nom: string; raisonSociale: string; formeJuridique: string;
-  secteurActivite: string; commune: string; prefecture: string; region: string;
-  responsable: string; telephone: string;
+  secteurActivite: string; sousecteur?: string; commune: string; prefecture: string; region: string;
+  responsable: string; telephone: string; email?: string; rccm?: string;
   status: 'ACTIVE' | 'INACTIVE' | 'SUSPENDUE';
+  typeEntreprise?: TypeEntreprise;
   dateCreation: string; artisansRattaches: number;
+  nbSalariesFixes?: number; nbInterimaires?: number;
+  personnel?: PersonnelEntreprise[];
+  fichesPaie?: FichePaiePersonnel[];
 }
 
 export interface Structure {

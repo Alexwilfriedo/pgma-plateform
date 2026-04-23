@@ -16,6 +16,8 @@ import { StructureDetailPage } from './pages/StructureDetailPage';
 import { RattachementsPage } from './pages/RattachementsPage';
 import { CotisationsPage } from './pages/CotisationsPage';
 import { CotisationDetailPage } from './pages/CotisationDetailPage';
+import { PrestationDetailPage } from './pages/PrestationDetailPage';
+import { BulletinDetailPage } from './pages/BulletinDetailPage';
 import { CartesArtisanPage } from './pages/CartesArtisanPage';
 import { ReportingPage } from './pages/ReportingPage';
 import { AuditPage } from './pages/AuditPage';
@@ -45,6 +47,8 @@ export const router = createBrowserRouter([
       { path: 'structures/:id', element: <StructureDetailPage /> },
       { path: 'rattachements', element: <RattachementsPage /> },
       { path: 'cotisations', element: <CotisationsPage /> },
+      { path: 'cotisations/prestation/:id', element: <PrestationDetailPage /> },
+      { path: 'cotisations/bulletin/:id', element: <BulletinDetailPage /> },
       { path: 'cotisations/:id', element: <CotisationDetailPage /> },
       { path: 'cartes-artisan', element: <CartesArtisanPage /> },
       { path: 'reporting', element: <ReportingPage /> },

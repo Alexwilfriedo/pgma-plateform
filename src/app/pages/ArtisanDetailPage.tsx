@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router';
+import { useParams, useNavigate, Link } from 'react-router';
 import {
   ArrowLeft, User, Briefcase, Shield, Eye, Link2,
   Receipt, CreditCard, Zap, History, Phone, Mail,
   MapPin, Calendar, CheckCircle, Globe, EyeOff,
   AlertTriangle, FileText, Building2, Wifi, WifiOff,
-  ExternalLink, Clock, XCircle
+  ExternalLink, Clock, XCircle, Wallet, TrendingDown, TrendingUp,
+  Coins, FileSpreadsheet
 } from 'lucide-react';
 import { Topbar } from '../components/layout/Topbar';
 import { StatusBadge } from '../components/ui/StatusBadge';
@@ -54,9 +55,82 @@ function ProBadge({ status }: { status: ProStatus }) {
   );
 }
 
+// ─── Mock data — Finance (prestations & bulletins) ────────────────────────────
+
+type FinLigne = { id: string; organisme: string; libelle: string; taux: number; montant: number };
+
+type FinPrestation = {
+  id: string; reference: string; artisanId: string; clientNom?: string;
+  description: string; date: string; montantBrut: number; retenueTotal: number;
+  netVerse: number; statutPaiement: string; lignesRetenue: FinLigne[];
+};
+
+type FinBulletin = {
+  id: string; reference: string; artisanId: string; structureNom: string;
+  periode: string; salaireBrut: number; retenuesSalariales: number;
+  chargesEmployeur: number; netAPayer: number; statut: string;
+};
+
+const MOCK_FIN_PRESTATIONS: FinPrestation[] = [
+  { id: 'prest-001', reference: 'PREST-2025-0041', artisanId: 'art-001', clientNom: 'Entreprise BTP Abidjan', description: 'Menuiserie – pose de portes et fenêtres', date: '2025-03-15', montantBrut: 485000, retenueTotal: 58200, netVerse: 426800, statutPaiement: 'VENTILE', lignesRetenue: [
+    { id: 'lr1', organisme: 'CNPS', libelle: 'CNPS (3.6%)', taux: 3.6, montant: 17460 },
+    { id: 'lr2', organisme: 'CMU', libelle: 'CMU (1.5%)', taux: 1.5, montant: 7275 },
+    { id: 'lr3', organisme: 'DGI', libelle: 'ITS (5%)', taux: 5, montant: 24250 },
+    { id: 'lr4', organisme: 'FONDS_PREVOYANCE', libelle: 'Prévoyance (0.5%)', taux: 0.5, montant: 2425 },
+    { id: 'lr5', organisme: 'PGMA', libelle: 'Frais plateforme (1.4%)', taux: 1.4, montant: 6790 },
+  ] },
+  { id: 'prest-002', reference: 'PREST-2025-0038', artisanId: 'art-002', clientNom: 'Résidence Les Cocotiers', description: 'Couture – uniformes pro (x45)', date: '2025-03-10', montantBrut: 270000, retenueTotal: 32400, netVerse: 237600, statutPaiement: 'RAPPROCHE', lignesRetenue: [
+    { id: 'lr1', organisme: 'CNPS', libelle: 'CNPS (3.6%)', taux: 3.6, montant: 9720 },
+    { id: 'lr2', organisme: 'CMU', libelle: 'CMU (1.5%)', taux: 1.5, montant: 4050 },
+    { id: 'lr3', organisme: 'DGI', libelle: 'ITS (5%)', taux: 5, montant: 13500 },
+  ] },
+  { id: 'prest-003', reference: 'PREST-2025-0051', artisanId: 'art-003', clientNom: 'Hôtel Ivoire Palace', description: 'Réparation climatisation – 12 unités', date: '2025-04-02', montantBrut: 360000, retenueTotal: 43200, netVerse: 316800, statutPaiement: 'PAYE', lignesRetenue: [
+    { id: 'lr1', organisme: 'CNPS', libelle: 'CNPS (3.6%)', taux: 3.6, montant: 12960 },
+    { id: 'lr2', organisme: 'CMU', libelle: 'CMU (1.5%)', taux: 1.5, montant: 5400 },
+    { id: 'lr3', organisme: 'DGI', libelle: 'ITS (5%)', taux: 5, montant: 18000 },
+  ] },
+  { id: 'prest-004', reference: 'PREST-2025-0055', artisanId: 'art-004', clientNom: 'Particulier', description: 'Plomberie – villa complète', date: '2025-04-08', montantBrut: 195000, retenueTotal: 0, netVerse: 0, statutPaiement: 'EN_ATTENTE_PAIEMENT', lignesRetenue: [] },
+  { id: 'prest-005', reference: 'PREST-2025-0029', artisanId: 'art-005', clientNom: 'Lycée Technique Marcory', description: 'Broderie – rideaux salle des fêtes', date: '2025-02-20', montantBrut: 125000, retenueTotal: 15000, netVerse: 110000, statutPaiement: 'VENTILE', lignesRetenue: [] },
+];
+
+const MOCK_FIN_BULLETINS: FinBulletin[] = [
+  { id: 'bull-001', reference: 'BULL-2025-03-001', artisanId: 'art-007', structureNom: "Chambre des Métiers d'Abidjan", periode: '2025-03', salaireBrut: 185000, retenuesSalariales: 31820, chargesEmployeur: 43290, netAPayer: 153180, statut: 'VALIDE' },
+  { id: 'bull-002', reference: 'BULL-2025-03-002', artisanId: 'art-008', structureNom: "Chambre des Métiers d'Abidjan", periode: '2025-03', salaireBrut: 145000, retenuesSalariales: 24940, chargesEmployeur: 33930, netAPayer: 120060, statut: 'PAYE' },
+  { id: 'bull-003', reference: 'BULL-2025-04-001', artisanId: 'art-007', structureNom: "Chambre des Métiers d'Abidjan", periode: '2025-04', salaireBrut: 185000, retenuesSalariales: 31820, chargesEmployeur: 43290, netAPayer: 153180, statut: 'CALCULE' },
+  { id: 'bull-004', reference: 'BULL-2025-04-002', artisanId: 'art-008', structureNom: "Chambre des Métiers d'Abidjan", periode: '2025-04', salaireBrut: 145000, retenuesSalariales: 24940, chargesEmployeur: 33930, netAPayer: 120060, statut: 'EN_ANOMALIE' },
+];
+
+function fmtFCFA(n: number) { return n.toLocaleString('fr-CI') + ' FCFA'; }
+function fmtPeriode(p: string) {
+  const [y, m] = p.split('-');
+  const mois = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+  return `${mois[parseInt(m, 10) - 1]} ${y}`;
+}
+
+const ORG_COLOR: Record<string, string> = {
+  CNPS: '#1a5c38', CMU: '#2563eb', DGI: '#d97706', FONDS_PREVOYANCE: '#7c4a2d', PGMA: '#1e6b40',
+};
+
+const PREST_STATUT_COLORS: Record<string, { bg: string; fg: string; label: string }> = {
+  EN_ATTENTE_PAIEMENT: { bg: '#f0f2f5', fg: '#5a6478', label: 'En attente' },
+  PAYE: { bg: '#f0faf4', fg: '#1a5c38', label: 'Payé' },
+  RAPPROCHE: { bg: '#dbeafe', fg: '#1e40af', label: 'Rapproché' },
+  VENTILE: { bg: '#fdf6ef', fg: '#7c4a2d', label: 'Ventilé' },
+  EN_ANOMALIE: { bg: '#fdecea', fg: '#b91c1c', label: 'Anomalie' },
+};
+
+const BULL_STATUT_COLORS: Record<string, { bg: string; fg: string; label: string }> = {
+  BROUILLON: { bg: '#f0f2f5', fg: '#5a6478', label: 'Brouillon' },
+  CALCULE: { bg: '#fef3c7', fg: '#92400e', label: 'Calculé' },
+  VALIDE: { bg: '#dbeafe', fg: '#1e40af', label: 'Validé' },
+  PAYE: { bg: '#f0faf4', fg: '#1a5c38', label: 'Payé' },
+  PARTIELLEMENT_PAYE: { bg: '#fef3c7', fg: '#92400e', label: 'Partiel' },
+  EN_ANOMALIE: { bg: '#fdecea', fg: '#b91c1c', label: 'Anomalie' },
+};
+
 // ─── Tab types ────────────────────────────────────────────────────────────────
 
-type TabKey = 'identite' | 'metier' | 'administration' | 'visibilite' | 'structure' | 'cotisation' | 'carte' | 'ecosysteme' | 'historique';
+type TabKey = 'identite' | 'metier' | 'administration' | 'visibilite' | 'structure' | 'finance' | 'carte' | 'ecosysteme' | 'historique';
 
 const TABS: { key: TabKey; label: string; icon: React.ElementType }[] = [
   { key: 'identite', label: 'Identité', icon: User },
@@ -64,7 +138,7 @@ const TABS: { key: TabKey; label: string; icon: React.ElementType }[] = [
   { key: 'administration', label: 'Administration', icon: Shield },
   { key: 'visibilite', label: 'Visibilité', icon: Eye },
   { key: 'structure', label: 'Structure', icon: Link2 },
-  { key: 'cotisation', label: 'Cotisation', icon: Receipt },
+  { key: 'finance', label: 'Finance & Contributions', icon: Wallet },
   { key: 'carte', label: 'Carte Artisan', icon: CreditCard },
   { key: 'ecosysteme', label: 'Écosystème Pro', icon: Zap },
   { key: 'historique', label: 'Historique', icon: History },
@@ -522,59 +596,212 @@ export function ArtisanDetailPage() {
             </div>
           )}
 
-          {/* ── Cotisation ── */}
-          {activeTab === 'cotisation' && (
-            <div>
-              {/* Summary */}
-              {artisanCotisations.length > 0 ? (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginBottom: '14px' }}>
-                  {[
-                    { label: 'Statut actuel', value: <StatusBadge variant="cotisation" value={artisanCotisations[0].status} size="md" /> },
-                    { label: 'Dernière période', value: artisanCotisations[0].periode },
-                    { label: 'Dernier paiement', value: artisanCotisations.find(c => c.datePaiement)?.datePaiement ? new Date(artisanCotisations.find(c => c.datePaiement)!.datePaiement!).toLocaleDateString('fr-FR') : '—' },
-                  ].map(s => (
-                    <div key={s.label} style={{ backgroundColor: '#fff', border: '1px solid #e0e3e8', borderRadius: '6px', padding: '12px 14px' }}>
-                      <div style={{ fontSize: '11px', color: '#5a6478', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '6px' }}>{s.label}</div>
-                      <div style={{ fontSize: '13px', fontWeight: 600, color: '#1e2329' }}>{s.value}</div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div style={{ backgroundColor: '#f7f8fa', border: '1px solid #e0e3e8', borderRadius: '6px', padding: '20px', textAlign: 'center', color: '#8490a0', marginBottom: '14px', fontSize: '13px' }}>
-                  Aucune cotisation enregistrée pour cet artisan
-                </div>
-              )}
+          {/* ── Finance & Contributions ── */}
+          {activeTab === 'finance' && (() => {
+            const prestations = MOCK_FIN_PRESTATIONS.filter(p => p.artisanId === artisan.id);
+            const bulletins = MOCK_FIN_BULLETINS.filter(b => b.artisanId === artisan.id);
+            const hasPrest = prestations.length > 0;
+            const hasBull = bulletins.length > 0;
 
-              {artisanCotisations.length > 0 && (
-                <SectionCard title={`Historique des cotisations (${artisanCotisations.length})`}>
-                  <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
-                    <thead>
-                      <tr style={{ backgroundColor: '#f7f8fa', borderBottom: '1px solid #e0e3e8' }}>
-                        {['Période', 'Montant dû', 'Montant payé', 'Échéance', 'Paiement', 'Mode', 'Statut'].map(h => (
-                          <th key={h} style={{ padding: '6px 10px', textAlign: 'left', fontWeight: 600, color: '#5a6478', fontSize: '11px', whiteSpace: 'nowrap' }}>{h}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {artisanCotisations.map((c, i) => (
-                        <tr key={c.id} style={{ borderBottom: i < artisanCotisations.length - 1 ? '1px solid #f0f2f5' : 'none' }}>
-                          <td style={{ padding: '7px 10px', fontWeight: 600, color: '#1e2329' }}>{c.periode} <span style={{ color: '#8490a0', fontWeight: 400 }}>({c.annee})</span></td>
-                          <td style={{ padding: '7px 10px', fontWeight: 600, color: '#1e2329' }}>{formatMoney(c.montant)}</td>
-                          <td style={{ padding: '7px 10px', color: c.montantPaye ? '#1e6b40' : '#8490a0' }}>{c.montantPaye ? formatMoney(c.montantPaye) : '—'}</td>
-                          <td style={{ padding: '7px 10px', color: c.status !== 'A_JOUR' && new Date(c.echeance) < new Date() ? '#c0392b' : '#5a6478' }}>
-                            {new Date(c.echeance).toLocaleDateString('fr-FR')}
-                          </td>
-                          <td style={{ padding: '7px 10px', color: '#5a6478' }}>{c.datePaiement ? new Date(c.datePaiement).toLocaleDateString('fr-FR') : '—'}</td>
-                          <td style={{ padding: '7px 10px', color: '#5a6478', fontSize: '11px' }}>{c.modePaiement || '—'}</td>
-                          <td style={{ padding: '7px 10px' }}><StatusBadge variant="cotisation" value={c.status} /></td>
+            // Determine type artisan (explicit → inferred)
+            const typeArt: 'PRESTATAIRE' | 'SALARIE' | 'MIXTE' =
+              artisan.typeArtisan
+              ?? (hasPrest && hasBull ? 'MIXTE'
+                 : hasBull ? 'SALARIE'
+                 : hasPrest ? 'PRESTATAIRE'
+                 : (artisan.situationType === 'RATTACHE' && artisan.proBusinessStructureId ? 'SALARIE' : 'PRESTATAIRE'));
+
+            const typeCfg: Record<string, { label: string; bg: string; fg: string; icon: React.ElementType }> = {
+              PRESTATAIRE: { label: 'Artisan prestataire / indépendant', bg: '#f0faf4', fg: '#1a5c38', icon: Briefcase },
+              SALARIE: { label: 'Artisan salarié / rémunéré mensuellement', bg: '#dbeafe', fg: '#1e40af', icon: FileSpreadsheet },
+              MIXTE: { label: 'Artisan mixte (prestations + salarié)', bg: '#fdf6ef', fg: '#7c4a2d', icon: Coins },
+            };
+            const TypeIcon = typeCfg[typeArt].icon;
+
+            // KPI computations
+            const prestTotal = prestations.reduce((s, p) => s + p.montantBrut, 0);
+            const prestRetenues = prestations.reduce((s, p) => s + p.retenueTotal, 0);
+            const prestNet = prestations.reduce((s, p) => s + p.netVerse, 0);
+
+            const bullTotal = bulletins.reduce((s, b) => s + b.salaireBrut, 0);
+            const bullRetenues = bulletins.reduce((s, b) => s + b.retenuesSalariales, 0);
+            const bullCharges = bulletins.reduce((s, b) => s + b.chargesEmployeur, 0);
+            const bullNet = bulletins.reduce((s, b) => s + b.netAPayer, 0);
+
+            return (
+              <div>
+                {/* Type artisan banner */}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', padding: '12px 14px', backgroundColor: typeCfg[typeArt].bg, border: `1px solid ${typeCfg[typeArt].fg}30`, borderRadius: '6px', marginBottom: '14px' }}>
+                  <TypeIcon size={18} style={{ color: typeCfg[typeArt].fg, flexShrink: 0 }} />
+                  <div style={{ flex: 1 }}>
+                    <div style={{ fontSize: '12px', fontWeight: 700, color: typeCfg[typeArt].fg, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{typeCfg[typeArt].label}</div>
+                    <div style={{ fontSize: '11px', color: typeCfg[typeArt].fg, opacity: 0.8, marginTop: '2px' }}>
+                      {typeArt === 'PRESTATAIRE' && 'Retenues appliquées sur chaque paiement de prestation.'}
+                      {typeArt === 'SALARIE' && 'Retenues salariales + charges employeur calculées mensuellement.'}
+                      {typeArt === 'MIXTE' && 'Double flux : prestations (prélèvements) + bulletins de paie (retenues mensuelles).'}
+                    </div>
+                  </div>
+                </div>
+
+                {/* KPI row */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '14px' }}>
+                  {[
+                    { label: 'Flux brut cumulé', value: fmtFCFA(prestTotal + bullTotal), color: '#1e2329', icon: TrendingUp },
+                    { label: 'Total retenues', value: fmtFCFA(prestRetenues + bullRetenues), color: '#c0392b', icon: TrendingDown },
+                    { label: 'Charges employeur', value: fmtFCFA(bullCharges), color: '#d97706', icon: Coins },
+                    { label: 'Net perçu artisan', value: fmtFCFA(prestNet + bullNet), color: '#1e6b40', icon: Wallet },
+                  ].map(k => {
+                    const Icon = k.icon;
+                    return (
+                      <div key={k.label} style={{ backgroundColor: '#fff', border: '1px solid #e0e3e8', borderRadius: '6px', padding: '10px 12px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '4px' }}>
+                          <Icon size={12} style={{ color: k.color }} />
+                          <span style={{ fontSize: '10px', color: '#5a6478', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{k.label}</span>
+                        </div>
+                        <div style={{ fontSize: '14px', fontWeight: 700, color: k.color }}>{k.value}</div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {/* Section Prestations */}
+                {(typeArt === 'PRESTATAIRE' || typeArt === 'MIXTE') && (
+                  <SectionCard title={`Historique des prestations (${prestations.length})`}>
+                    {prestations.length === 0 ? (
+                      <div style={{ padding: '18px', textAlign: 'center', color: '#8490a0', fontSize: '13px' }}>
+                        Aucune prestation enregistrée
+                      </div>
+                    ) : (
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+                        <thead>
+                          <tr style={{ backgroundColor: '#f7f8fa', borderBottom: '1px solid #e0e3e8' }}>
+                            {['Référence', 'Date', 'Client', 'Description', 'Brut', 'Retenues', 'Net versé', 'Statut', ''].map(h => (
+                              <th key={h} style={{ padding: '6px 10px', textAlign: 'left', fontWeight: 600, color: '#5a6478', fontSize: '11px', whiteSpace: 'nowrap' }}>{h}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {prestations.map((p, i) => {
+                            const s = PREST_STATUT_COLORS[p.statutPaiement] || PREST_STATUT_COLORS.EN_ATTENTE_PAIEMENT;
+                            return (
+                              <tr key={p.id} style={{ borderBottom: i < prestations.length - 1 ? '1px solid #f0f2f5' : 'none' }}>
+                                <td style={{ padding: '7px 10px', fontWeight: 600, color: '#1e2329', fontFamily: 'monospace' }}>{p.reference}</td>
+                                <td style={{ padding: '7px 10px', color: '#5a6478' }}>{new Date(p.date).toLocaleDateString('fr-FR')}</td>
+                                <td style={{ padding: '7px 10px', color: '#1e2329' }}>{p.clientNom || '—'}</td>
+                                <td style={{ padding: '7px 10px', color: '#5a6478', maxWidth: '200px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={p.description}>{p.description}</td>
+                                <td style={{ padding: '7px 10px', fontWeight: 600, color: '#1e2329', textAlign: 'right' }}>{fmtFCFA(p.montantBrut)}</td>
+                                <td style={{ padding: '7px 10px', color: '#c0392b', textAlign: 'right' }}>{p.retenueTotal > 0 ? '− ' + fmtFCFA(p.retenueTotal) : '—'}</td>
+                                <td style={{ padding: '7px 10px', color: '#1e6b40', fontWeight: 600, textAlign: 'right' }}>{p.netVerse > 0 ? fmtFCFA(p.netVerse) : '—'}</td>
+                                <td style={{ padding: '7px 10px' }}>
+                                  <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: 600, color: s.fg, backgroundColor: s.bg }}>{s.label}</span>
+                                </td>
+                                <td style={{ padding: '7px 10px' }}>
+                                  <Link to={`/cotisations/prestation/${p.id}`} style={{ color: '#1e6b40', fontSize: '11px', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                                    Détail <ExternalLink size={10} />
+                                  </Link>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    )}
+
+                    {/* Retenues détaillées (par organisme) — sur la dernière prestation */}
+                    {prestations.length > 0 && prestations[0].lignesRetenue.length > 0 && (
+                      <div style={{ marginTop: '14px', padding: '12px', backgroundColor: '#f7f8fa', borderRadius: '6px' }}>
+                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#8b5e3c', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '8px' }}>
+                          Détail des retenues — {prestations[0].reference}
+                        </div>
+                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))', gap: '8px' }}>
+                          {prestations[0].lignesRetenue.map(l => (
+                            <div key={l.id} style={{ padding: '8px 10px', backgroundColor: '#fff', borderLeft: `3px solid ${ORG_COLOR[l.organisme] || '#8490a0'}`, borderRadius: '3px' }}>
+                              <div style={{ fontSize: '10px', color: '#5a6478', fontWeight: 600, textTransform: 'uppercase' }}>{l.organisme}</div>
+                              <div style={{ fontSize: '11px', color: '#1e2329', marginTop: '2px' }}>{l.libelle}</div>
+                              <div style={{ fontSize: '13px', fontWeight: 700, color: ORG_COLOR[l.organisme] || '#1e2329', marginTop: '4px' }}>{fmtFCFA(l.montant)}</div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </SectionCard>
+                )}
+
+                {/* Section Bulletins de paie */}
+                {(typeArt === 'SALARIE' || typeArt === 'MIXTE') && (
+                  <SectionCard title={`Historique des bulletins de paie (${bulletins.length})`}>
+                    {bulletins.length === 0 ? (
+                      <div style={{ padding: '18px', textAlign: 'center', color: '#8490a0', fontSize: '13px' }}>
+                        Aucun bulletin de paie émis
+                      </div>
+                    ) : (
+                      <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+                        <thead>
+                          <tr style={{ backgroundColor: '#f7f8fa', borderBottom: '1px solid #e0e3e8' }}>
+                            {['Référence', 'Période', 'Structure', 'Brut', 'Ret. salariales', 'Charges empl.', 'Net payé', 'Statut', ''].map(h => (
+                              <th key={h} style={{ padding: '6px 10px', textAlign: 'left', fontWeight: 600, color: '#5a6478', fontSize: '11px', whiteSpace: 'nowrap' }}>{h}</th>
+                            ))}
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {bulletins.map((b, i) => {
+                            const s = BULL_STATUT_COLORS[b.statut] || BULL_STATUT_COLORS.BROUILLON;
+                            return (
+                              <tr key={b.id} style={{ borderBottom: i < bulletins.length - 1 ? '1px solid #f0f2f5' : 'none' }}>
+                                <td style={{ padding: '7px 10px', fontWeight: 600, color: '#1e2329', fontFamily: 'monospace' }}>{b.reference}</td>
+                                <td style={{ padding: '7px 10px', color: '#1e2329', fontWeight: 600 }}>{fmtPeriode(b.periode)}</td>
+                                <td style={{ padding: '7px 10px', color: '#5a6478' }}>{b.structureNom}</td>
+                                <td style={{ padding: '7px 10px', fontWeight: 600, color: '#1e2329', textAlign: 'right' }}>{fmtFCFA(b.salaireBrut)}</td>
+                                <td style={{ padding: '7px 10px', color: '#c0392b', textAlign: 'right' }}>− {fmtFCFA(b.retenuesSalariales)}</td>
+                                <td style={{ padding: '7px 10px', color: '#d97706', textAlign: 'right' }}>+ {fmtFCFA(b.chargesEmployeur)}</td>
+                                <td style={{ padding: '7px 10px', color: '#1e6b40', fontWeight: 700, textAlign: 'right' }}>{fmtFCFA(b.netAPayer)}</td>
+                                <td style={{ padding: '7px 10px' }}>
+                                  <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: '10px', fontSize: '10px', fontWeight: 600, color: s.fg, backgroundColor: s.bg }}>{s.label}</span>
+                                </td>
+                                <td style={{ padding: '7px 10px' }}>
+                                  <Link to={`/cotisations/bulletin/${b.id}`} style={{ color: '#1e6b40', fontSize: '11px', fontWeight: 600, textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+                                    Détail <ExternalLink size={10} />
+                                  </Link>
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    )}
+                  </SectionCard>
+                )}
+
+                {/* Historique cotisations (ancien système conservé) */}
+                {artisanCotisations.length > 0 && (
+                  <SectionCard title={`Cotisations annuelles (${artisanCotisations.length})`}>
+                    <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+                      <thead>
+                        <tr style={{ backgroundColor: '#f7f8fa', borderBottom: '1px solid #e0e3e8' }}>
+                          {['Période', 'Montant dû', 'Payé', 'Échéance', 'Statut'].map(h => (
+                            <th key={h} style={{ padding: '6px 10px', textAlign: 'left', fontWeight: 600, color: '#5a6478', fontSize: '11px', whiteSpace: 'nowrap' }}>{h}</th>
+                          ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </SectionCard>
-              )}
-            </div>
-          )}
+                      </thead>
+                      <tbody>
+                        {artisanCotisations.map((c, i) => (
+                          <tr key={c.id} style={{ borderBottom: i < artisanCotisations.length - 1 ? '1px solid #f0f2f5' : 'none' }}>
+                            <td style={{ padding: '7px 10px', fontWeight: 600, color: '#1e2329' }}>{c.periode} <span style={{ color: '#8490a0', fontWeight: 400 }}>({c.annee})</span></td>
+                            <td style={{ padding: '7px 10px', fontWeight: 600, color: '#1e2329' }}>{formatMoney(c.montant)}</td>
+                            <td style={{ padding: '7px 10px', color: c.montantPaye ? '#1e6b40' : '#8490a0' }}>{c.montantPaye ? formatMoney(c.montantPaye) : '—'}</td>
+                            <td style={{ padding: '7px 10px', color: c.status !== 'A_JOUR' && new Date(c.echeance) < new Date() ? '#c0392b' : '#5a6478' }}>
+                              {new Date(c.echeance).toLocaleDateString('fr-FR')}
+                            </td>
+                            <td style={{ padding: '7px 10px' }}><StatusBadge variant="cotisation" value={c.status} /></td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </SectionCard>
+                )}
+              </div>
+            );
+          })()}
 
           {/* ── Carte Artisan ── */}
           {activeTab === 'carte' && (
